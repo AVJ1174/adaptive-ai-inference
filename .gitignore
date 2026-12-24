@@ -1,0 +1,15 @@
+#virtual environment 
+.venv/
+
+#python-generated files 
+__pycache__/
+
+#macOS-generated files 
+.DS_Store
+
+#Environment variables and secrets 
+.env
+
+#Downloaded datasets
+data/
+
