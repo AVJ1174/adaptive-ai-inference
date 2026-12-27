@@ -1,0 +1,71 @@
+{
+    "small": [
+        {
+            "accuracy": 0.8801,
+            "mean_latency": 0.05728054102364695,
+            "median_latency": 0.054208998335525393,
+            "p95_latency": 0.0694170012138784,
+            "escalation_rate": 0.0
+        },
+        {
+            "accuracy": 0.8801,
+            "mean_latency": 0.05703891411976656,
+            "median_latency": 0.05408399738371372,
+            "p95_latency": 0.06862711234134619,
+            "escalation_rate": 0.0
+        },
+        {
+            "accuracy": 0.8801,
+            "mean_latency": 0.06015917873301078,
+            "median_latency": 0.056374992709606886,
+            "p95_latency": 0.07491605938412249,
+            "escalation_rate": 0.0
+        }
+    ],
+    "large": [
+        {
+            "accuracy": 0.8996,
+            "mean_latency": 0.16434910340176428,
+            "median_latency": 0.1657705070101656,
+            "p95_latency": 0.19108305277768523,
+            "escalation_rate": 1.0
+        },
+        {
+            "accuracy": 0.8996,
+            "mean_latency": 0.16442875108041335,
+            "median_latency": 0.16410449461545795,
+            "p95_latency": 0.1920461530971806,
+            "escalation_rate": 1.0
+        },
+        {
+            "accuracy": 0.8996,
+            "mean_latency": 0.17215559479082004,
+            "median_latency": 0.16879200120456517,
+            "p95_latency": 0.19979100034106523,
+            "escalation_rate": 1.0
+        }
+    ],
+    "adaptive": [
+        {
+            "accuracy": 0.8996,
+            "mean_latency": 0.09121554522571387,
+            "median_latency": 0.06037499406374991,
+            "p95_latency": 0.24449999909847975,
+            "escalation_rate": 0.1663
+        },
+        {
+            "accuracy": 0.8996,
+            "mean_latency": 0.08736249013454653,
+            "median_latency": 0.05920800322201103,
+            "p95_latency": 0.23887705028755588,
+            "escalation_rate": 0.1663
+        },
+        {
+            "accuracy": 0.8996,
+            "mean_latency": 0.0881571607926162,
+            "median_latency": 0.05770901043433696,
+            "p95_latency": 0.23762710479786617,
+            "escalation_rate": 0.1663
+        }
+    ]
+}

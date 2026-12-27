@@ -1,0 +1,23 @@
+{
+    "small": {
+        "accuracy": 0.8801,
+        "mean_latency": 0.05815954462547476,
+        "median_latency": 0.054889329476282,
+        "p95_latency": 0.07098672431311569,
+        "escalation_rate": 0.0
+    },
+    "large": {
+        "accuracy": 0.8996,
+        "mean_latency": 0.1669778164243326,
+        "median_latency": 0.16622233427672958,
+        "p95_latency": 0.19430673540531038,
+        "escalation_rate": 1.0
+    },
+    "adaptive": {
+        "accuracy": 0.8996,
+        "mean_latency": 0.08891173205095887,
+        "median_latency": 0.0590973359066993,
+        "p95_latency": 0.2403347180613006,
+        "escalation_rate": 0.1663
+    }
+}
