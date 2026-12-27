@@ -1,0 +1,331 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Adaptive AI Inference</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #0f172a;
+            color: #e2e8f0;
+            margin: 0;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: auto;
+        }
+
+        h1 {
+            color: #ffffff;
+        }
+
+        .subtitle {
+            color: #94a3b8;
+            line-height: 1.6;
+        }
+
+        .panel {
+            background: #1e293b;
+            border: 1px solid #334155;
+            padding: 24px;
+            border-radius: 12px;
+            margin-top: 24px;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            accent-color: #38bdf8;
+        }
+
+        button {
+            background: #38bdf8;
+            color: #0f172a;
+            padding: 14px;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 20px;
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: wait;
+        }
+
+        #preview {
+            display: none;
+            width: 180px;
+            height: 180px;
+            object-fit: contain;
+            margin: 20px auto;
+            image-rendering: pixelated;
+        }
+
+        .metrics {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 12px;
+        }
+
+        .metric {
+            background: #0f172a;
+            padding: 16px;
+            border-radius: 8px;
+        }
+
+        .metric span {
+            color: #94a3b8;
+            font-size: 13px;
+        }
+
+        .metric h2 {
+            font-size: 22px;
+            margin-bottom: 0;
+            overflow-wrap: anywhere;
+        }
+
+        #results {
+            display: none;
+        }
+
+        #routing {
+            line-height: 1.6;
+            color: #38bdf8;
+        }
+
+        #error {
+            color: #f87171;
+        }
+
+        .note {
+            font-size: 13px;
+            color: #94a3b8;
+            line-height: 1.6;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Adaptive AI Inference Engine</h1>
+
+    <p class="subtitle">
+        Confidence-based model routing for efficient
+        neural network inference.
+    </p>
+
+    <div class="panel">
+
+        <h2>Upload an image</h2>
+
+        <input type="file" id="imageInput" accept="image/*">
+
+        <img id="preview" alt="Uploaded image preview">
+
+        <h3>
+            Confidence threshold:
+            <span id="thresholdValue">70%</span>
+        </h3>
+
+        <input
+            type="range"
+            id="threshold"
+            min="0"
+            max="1"
+            step="0.01"
+            value="0.70"
+        >
+
+        <p class="note">
+            Lower thresholds favour the lightweight model.
+            Higher thresholds escalate more predictions
+            to the heavyweight model.
+        </p>
+
+        <button id="predictButton" onclick="predict()">
+            Run Adaptive Inference
+        </button>
+
+        <p id="error"></p>
+
+    </div>
+
+    <div class="panel" id="results">
+
+        <h2>Inference Results</h2>
+
+        <div class="metrics">
+
+            <div class="metric">
+                <span>Predicted class</span>
+                <h2 id="prediction"></h2>
+            </div>
+
+            <div class="metric">
+                <span>Final confidence</span>
+                <h2 id="confidence"></h2>
+            </div>
+
+            <div class="metric">
+                <span>Lightweight confidence</span>
+                <h2 id="smallConfidence"></h2>
+            </div>
+
+            <div class="metric">
+                <span>Model used</span>
+                <h2 id="modelUsed"></h2>
+            </div>
+
+            <div class="metric">
+                <span>Inference latency</span>
+                <h2 id="latency"></h2>
+            </div>
+
+        </div>
+
+        <h3>Routing decision</h3>
+
+        <p id="routing"></p>
+
+    </div>
+
+    <p class="note">
+        Models trained on Fashion-MNIST. Predictions on
+        arbitrary real-world photographs may be unreliable.
+        Confidence is not a guarantee of correctness.
+        Reported latency excludes network and preprocessing time.
+    </p>
+
+</div>
+
+<script>
+
+    const imageInput = document.getElementById("imageInput");
+    const threshold = document.getElementById("threshold");
+
+    let previewURL;
+
+    imageInput.addEventListener("change", function () {
+
+        const preview = document.getElementById("preview");
+
+        if (previewURL) {
+            URL.revokeObjectURL(previewURL);
+        }
+
+        const file = imageInput.files[0];
+
+        if (file) {
+            previewURL = URL.createObjectURL(file);
+            preview.src = previewURL;
+            preview.style.display = "block";
+        } else {
+            preview.style.display = "none";
+        }
+
+        document.getElementById("results").style.display = "none";
+    });
+
+    threshold.addEventListener("input", function () {
+
+        document.getElementById("thresholdValue").textContent =
+            Math.round(threshold.value * 100) + "%";
+
+    });
+
+    async function predict() {
+
+        const file = imageInput.files[0];
+        const error = document.getElementById("error");
+        const button = document.getElementById("predictButton");
+
+        error.textContent = "";
+
+        if (!file) {
+            error.textContent = "Please upload an image first.";
+            return;
+        }
+
+        const formData = new FormData();
+
+        formData.append("file", file);
+
+        button.disabled = true;
+        button.textContent = "Running inference...";
+
+        try {
+
+            const response = await fetch(
+                `/predict?threshold=${threshold.value}`,
+                {
+                    method: "POST",
+                    body: formData
+                }
+            );
+
+            if (!response.ok) {
+                throw new Error("Inference request failed.");
+            }
+
+            const result = await response.json();
+
+            document.getElementById("prediction").textContent =
+                result.class_name;
+
+            document.getElementById("confidence").textContent =
+                (result.confidence * 100).toFixed(2) + "%";
+
+            document.getElementById("smallConfidence").textContent =
+                (result.small_model_confidence * 100).toFixed(2) + "%";
+
+            document.getElementById("modelUsed").textContent =
+                result.model_used;
+
+            document.getElementById("latency").textContent =
+                result.latency_ms.toFixed(4) + " ms";
+
+            if (result.model_used === "Lightweight") {
+
+                document.getElementById("routing").textContent =
+                    "The lightweight model met the confidence threshold. " +
+                    "Heavyweight execution was avoided.";
+
+            } else {
+
+                document.getElementById("routing").textContent =
+                    "The lightweight model did not meet the confidence " +
+                    "threshold. The request was escalated to the heavyweight model.";
+
+            }
+
+            document.getElementById("results").style.display = "block";
+
+        } catch (err) {
+
+            error.textContent = err.message;
+
+        } finally {
+
+            button.disabled = false;
+            button.textContent = "Run Adaptive Inference";
+
+        }
+    }
+
+</script>
+
+</body>
+</html>
